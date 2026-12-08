@@ -285,11 +285,15 @@ async function eliminar(tabla, id) {
   const def = ENTIDADES[tabla];
   try {
     const res = await fetch(`${API}${def.endpoint}/${id}`, { method: "DELETE" });
-    if (!res.ok && res.status !== 204) throw new Error("No se pudo eliminar");
+    if (!res.ok && res.status !== 204) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "No se puede eliminar este registro.");
+    }
     mostrarToast("Eliminado", "success");
     await cargarTodo();
   } catch (e) {
-    mostrarToast(e.message, "error");
+    const mensaje = e.message === "Failed to fetch" ? "No se puede eliminar este registro." : e.message;
+    mostrarToast(mensaje, "error");
   }
 }
 

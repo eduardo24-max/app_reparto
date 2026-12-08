@@ -37,6 +37,9 @@ def actualizar_inventario(id: int, inventario: schemas.InventarioCreate, db: Ses
 
 @router.delete("/{id}", status_code=204)
 def eliminar_inventario(id: int, db: Session = Depends(get_db)):
-    db_obj = crud.delete_inventario(db, id)
+    try:
+        db_obj = crud.delete_inventario(db, id)
+    except crud.InventarioConPlatilloError as e:
+        raise HTTPException(status_code=409, detail=str(e))
     if not db_obj:
         raise HTTPException(status_code=404, detail="Registro de inventario no encontrado")

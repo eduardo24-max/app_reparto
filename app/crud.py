@@ -8,6 +8,21 @@ class ProductoConInventarioError(Exception):
     pass
 
 
+class InventarioConPlatilloError(Exception):
+    """Se lanza al intentar eliminar un registro de inventario cuyo producto todavia tiene platillos."""
+    pass
+
+
+class ProductoConPlatilloError(Exception):
+    """Se lanza al intentar eliminar un producto que todavia tiene platillos asociados."""
+    pass
+
+
+class TrabajadorConPlatilloError(Exception):
+    """Se lanza al intentar eliminar un trabajador que todavia tiene platillos asignados."""
+    pass
+
+
 # ---------- Producto ----------
 def get_productos(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.Producto).offset(skip).limit(limit).all()
@@ -40,6 +55,16 @@ def delete_producto(db: Session, id_prod: int):
     db_obj = get_producto(db, id_prod)
     if not db_obj:
         return None
+
+    tiene_platillo = (
+        db.query(models.Platillo)
+        .filter(models.Platillo.id_prod == id_prod)
+        .first()
+    )
+    if tiene_platillo:
+        raise ProductoConPlatilloError(
+            f"No se puede eliminar el producto {id_prod}: tiene platillos asociados. Elimina o reasigna esos platillos primero."
+        )
 
     tiene_inventario = (
         db.query(models.Inventario)
@@ -88,6 +113,17 @@ def delete_trabajador(db: Session, id: int):
     db_obj = get_trabajador(db, id)
     if not db_obj:
         return None
+
+    tiene_platillo = (
+        db.query(models.Platillo)
+        .filter(models.Platillo.id_trabajador == id)
+        .first()
+    )
+    if tiene_platillo:
+        raise TrabajadorConPlatilloError(
+            f"No se puede eliminar el trabajador {id}: tiene platillos asignados. Reasigna esos platillos primero."
+        )
+
     db.delete(db_obj)
     db.commit()
     return db_obj
@@ -162,6 +198,17 @@ def delete_inventario(db: Session, id: int):
     db_obj = get_inventario(db, id)
     if not db_obj:
         return None
+
+    tiene_platillo = (
+        db.query(models.Platillo)
+        .filter(models.Platillo.id_prod == db_obj.id_prod)
+        .first()
+    )
+    if tiene_platillo:
+        raise InventarioConPlatilloError(
+            f"No se puede eliminar el inventario del producto {db_obj.id_prod}: tiene platillos asociados. Elimina o reasigna esos platillos primero."
+        )
+
     db.delete(db_obj)
     db.commit()
     return db_obj

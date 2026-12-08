@@ -4,3 +4,6 @@ __pycache__/
 venv/
 *.db
 .vscode/
+
+# Archivos ajenos a este proyecto (otra tarea) que se guardaron aqui por error
+Claude outputs/

@@ -11,7 +11,7 @@ class Producto(Base):
     nombre = Column(String(100), nullable=False)
     precio = Column(Float, nullable=False)
 
-    platillos = relationship("Platillo", back_populates="producto", cascade="all, delete-orphan")
+    platillos = relationship("Platillo", back_populates="producto")
     inventario = relationship("Inventario", back_populates="producto")
 
 

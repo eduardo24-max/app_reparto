@@ -100,6 +100,34 @@ Igual para `/trabajadores/{id}`, `/platillos/{id_plat}` e `/inventario/{id}`.
    - `POST /platillos/` con un `id_prod` que no existe → `400 Bad Request` ("id_prod no existe en productos").
    - `POST /productos/` sin `nombre` o con `precio` como texto → `422 Unprocessable Entity` (validación de Pydantic).
    - `DELETE` sobre un registro que ya no existe → `404 Not Found`.
+   - `DELETE /productos/{id_prod}` de un producto con platillos o inventario asociados → `409 Conflict` (ver "Reglas de negocio e integridad referencial").
+   - `DELETE /trabajadores/{id}` de un trabajador con platillos asignados → `409 Conflict`.
+   - `DELETE /inventario/{id}` cuando el producto todavía tiene platillos → `409 Conflict`.
+
+## Reglas de negocio e integridad referencial
+
+Para evitar romper la consistencia de los datos, la eliminación de un registro se bloquea
+(`409 Conflict`, con un mensaje claro en `detail`) cuando todavía existen registros que
+dependen de él:
+
+| Al eliminar... | Se bloquea si... | Excepción / clase en `crud.py` |
+|---|---|---|
+| **Producto** | tiene platillos asociados | `ProductoConPlatilloError` |
+| **Producto** | tiene inventario registrado | `ProductoConInventarioError` |
+| **Trabajador** | tiene platillos asignados | `TrabajadorConPlatilloError` |
+| **Inventario** | el producto todavía tiene platillos | `InventarioConPlatilloError` |
+| **Platillo** | (no tiene dependientes) | se elimina sin restricción |
+
+Estas validaciones viven en `crud.py` (se revisan antes de borrar) y se traducen a un error
+HTTP 409 en el router correspondiente; el panel visual (`app.js`) muestra el mensaje de
+`detail` devuelto por el servidor en un toast, en vez de un error genérico. Además:
+
+- Toda operación `GET`/`PUT`/`DELETE` por ID valida primero que el registro exista
+  (`404 Not Found` si no), antes de intentar modificarlo o borrarlo.
+- Las llaves foráneas (`id_prod`, `id_trabajador`) se validan al crear un platillo o un
+  registro de inventario, evitando referencias a productos/trabajadores inexistentes.
+- La validación de tipos y campos obligatorios (nombre, precio, cantidad, etc.) la hace
+  Pydantic automáticamente (`422 Unprocessable Entity` si el dato no es válido).
 
 ## Panel visual
 
