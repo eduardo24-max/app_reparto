@@ -3,6 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
 
 from . import models
 from .database import engine
@@ -38,6 +39,6 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 app.mount("/ui", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def root():
-    return {"mensaje": "Kraken Rolls API funcionando. Ve a /ui para el panel visual, o a /docs para probar los endpoints."}
+    return RedirectResponse(url="/ui")
