@@ -133,6 +133,20 @@ HTTP 409 en el router correspondiente; el panel visual (`app.js`) muestra el men
 
 Además de Swagger, el proyecto incluye una interfaz simple (`/ui`) con pestañas para cada tabla, tablas de datos y formularios para crear/editar/eliminar sin necesidad de usar `/docs`.
 
+## Despliegue
+
+El proyecto incluye un `render.yaml` para desplegarlo directamente en [Render](https://render.com)
+como servicio web gratuito:
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+**URL pública:** _(se agrega aquí una vez desplegado)_
+
+> Nota: el plan gratuito de Render usa almacenamiento efímero, así que `reparto.db` (SQLite)
+> se reinicia con datos de ejemplo cada vez que el servicio se redespliega o duerme por
+> inactividad. Es suficiente para hacer la demo de las operaciones CRUD.
+
 ## Siguientes pasos sugeridos
 
 - Agregar una tabla de **Pedidos** (qué platillos pidió un cliente y a qué trabajador se le asigna la entrega).
